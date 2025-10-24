@@ -3,6 +3,7 @@ package com.example.scf.handler;
 import com.example.scf.config.SpringContextProvider;
 import com.example.scf.dto.UserDto;
 import com.example.scf.service.UserService;
+import com.example.scf.service.service;
 import com.microsoft.azure.functions.*;
 import com.microsoft.azure.functions.annotation.AuthorizationLevel;
 import com.microsoft.azure.functions.annotation.BindingName;
@@ -12,12 +13,13 @@ import com.microsoft.azure.functions.annotation.HttpTrigger;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Azure Functions handler for all user CRUD operations
- * Modern approach using Spring Boot context directly (no deprecated FunctionInvoker)
- * Handles both single user and list operations
- */
 public class UserHandler {
+
+    private final UserService service;
+    
+    public UserHandler(UserService service) {
+        this.service = service;
+    }
 
     @FunctionName("listUsers")
     public HttpResponseMessage listUsers(
@@ -30,10 +32,7 @@ public class UserHandler {
             ExecutionContext context) {
         
         try {
-            // Get Spring-managed service bean
-            UserService userService = SpringContextProvider.getBean(UserService.class);
-            
-            List<UserDto> result = userService.list();
+            List<UserDto> result = service.list();
             return request.createResponseBuilder(HttpStatus.OK)
                     .body(result)
                     .header("Content-Type", "application/json")
@@ -65,11 +64,8 @@ public class UserHandler {
                         .header("Content-Type", "application/json")
                         .build();
             }
-            
-            // Get Spring-managed service bean
-            UserService userService = SpringContextProvider.getBean(UserService.class);
-            
-            UserDto result = userService.create(userDto);
+
+            UserDto result = service.create(userDto);
             return request.createResponseBuilder(HttpStatus.CREATED)
                     .body(result)
                     .header("Content-Type", "application/json")
@@ -96,11 +92,8 @@ public class UserHandler {
         
         try {
             Long id = Long.parseLong(idParam);
-            
-            // Get Spring-managed service bean
-            UserService userService = SpringContextProvider.getBean(UserService.class);
-            
-            UserDto result = userService.get(id);
+
+            UserDto result = service.get(id);
             return request.createResponseBuilder(HttpStatus.OK)
                     .body(result)
                     .header("Content-Type", "application/json")
@@ -146,10 +139,7 @@ public class UserHandler {
                         .build();
             }
             
-            // Get Spring-managed service bean
-            UserService userService = SpringContextProvider.getBean(UserService.class);
-            
-            UserDto result = userService.update(id, userDto);
+            UserDto result = service.update(id, userDto);
             return request.createResponseBuilder(HttpStatus.OK)
                     .body(result)
                     .header("Content-Type", "application/json")
@@ -187,11 +177,8 @@ public class UserHandler {
         
         try {
             Long id = Long.parseLong(idParam);
-            
-            // Get Spring-managed service bean
-            UserService userService = SpringContextProvider.getBean(UserService.class);
-            
-            userService.delete(id);
+
+            service.delete(id);
             return request.createResponseBuilder(HttpStatus.NO_CONTENT)
                     .build();
         } catch (NumberFormatException e) {
